@@ -1,0 +1,2 @@
+../Libraries/Encoder/Src/Encoder.c:5:6:Encoder_isRight	24	static
+../Libraries/Encoder/Src/Encoder.c:14:6:Encoder_isLeft	24	static
