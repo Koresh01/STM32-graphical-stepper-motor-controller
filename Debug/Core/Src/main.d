@@ -22,9 +22,7 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash_ex.h \
  ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_pwr.h \
  ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_spi.h \
- C:/Users/KoreshNoyt/Desktop/Проекты\ STM/STM32-graphical-stepper-motor-controller/Libraries/ST7789/Inc/st7789.h \
- C:/Users/KoreshNoyt/Desktop/Проекты\ STM/STM32-graphical-stepper-motor-controller/Libraries/ST7789/Inc/fonts.h \
- C:/Users/KoreshNoyt/Desktop/Проекты\ STM/STM32-graphical-stepper-motor-controller/Libraries/Encoder/Inc/Encoder.h
+ ../Core/Inc/app.h
 ../Core/Inc/main.h:
 ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h:
 ../Core/Inc/stm32f1xx_hal_conf.h:
@@ -49,6 +47,4 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
 ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash_ex.h:
 ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_pwr.h:
 ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_spi.h:
-C:/Users/KoreshNoyt/Desktop/Проекты\ STM/STM32-graphical-stepper-motor-controller/Libraries/ST7789/Inc/st7789.h:
-C:/Users/KoreshNoyt/Desktop/Проекты\ STM/STM32-graphical-stepper-motor-controller/Libraries/ST7789/Inc/fonts.h:
-C:/Users/KoreshNoyt/Desktop/Проекты\ STM/STM32-graphical-stepper-motor-controller/Libraries/Encoder/Inc/Encoder.h:
+../Core/Inc/app.h:

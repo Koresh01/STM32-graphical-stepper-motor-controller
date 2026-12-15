@@ -65,10 +65,8 @@ void Error_Handler(void);
 #define CS_GPIO_Port GPIOB
 #define CLK_Pin GPIO_PIN_3
 #define CLK_GPIO_Port GPIOB
-#define CLK_EXTI_IRQn EXTI3_IRQn
 #define DT_Pin GPIO_PIN_4
 #define DT_GPIO_Port GPIOB
-#define DT_EXTI_IRQn EXTI4_IRQn
 #define SW_Pin GPIO_PIN_5
 #define SW_GPIO_Port GPIOB
 
