@@ -1,2 +1,6 @@
-../Libraries/Encoder/Src/Encoder.c:4:6:Encoder_isRight	24	static
-../Libraries/Encoder/Src/Encoder.c:20:6:Encoder_isLeft	24	static
+../Libraries/Encoder/Src/Encoder.c:4:16:Encoder_ReadAB	24	static
+../Libraries/Encoder/Src/Encoder.c:15:6:Encoder_Init	24	static
+../Libraries/Encoder/Src/Encoder.c:39:6:Encoder_Update	32	static
+../Libraries/Encoder/Src/Encoder.c:120:6:Encoder_isRight	24	static
+../Libraries/Encoder/Src/Encoder.c:131:6:Encoder_isLeft	24	static
+../Libraries/Encoder/Src/Encoder.c:142:6:Encoder_isPressed	24	static
