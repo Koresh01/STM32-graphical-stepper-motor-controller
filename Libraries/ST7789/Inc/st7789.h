@@ -27,6 +27,13 @@ typedef struct
     uint16_t buffer_y;		// координата верхней строки текущей полосы.
     uint16_t buffer_height;	// фактическая высота текущей полосы.
 
+    // DMA
+    volatile uint8_t dma_busy;
+    uint8_t refresh_active;
+
+    uint16_t refresh_y;
+    uint16_t current_rows;
+
 } ST7789_HandleTypeDef;
 
 typedef void (*ST7789_RenderCallback)();
@@ -107,5 +114,7 @@ void ST7789_FillTriangle(ST7789_HandleTypeDef *display, uint16_t x0, uint16_t y0
 
 
 void ST7789_DrawString(ST7789_HandleTypeDef *display, uint16_t x, uint16_t y, const char *str, uint16_t color, uint8_t scale);
+
+void ST7789_TxCompleteCallback(ST7789_HandleTypeDef *display);
 
 #endif

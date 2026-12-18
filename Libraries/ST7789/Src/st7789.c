@@ -160,45 +160,101 @@ void ST7789_Init(ST7789_HandleTypeDef *display)
 
 void ST7789_RefreshScreen(ST7789_HandleTypeDef *display, ST7789_RenderCallback render)
 {
-    if (display == NULL || display->buffer == NULL || render == NULL) return;
-    if (display->width == 0 || display->height == 0) return;
+    if (display == NULL || display->buffer == NULL || render == NULL)
+        return;
 
-    uint16_t rows_per_buffer = display->buff_size_px / display->width;
+    if (display->width == 0 || display->height == 0)
+        return;
 
-    if (rows_per_buffer == 0) return;
 
-    for (uint16_t y = 0; y < display->height; y += rows_per_buffer)
+    // DMA занят — ничего не делаем.
+    if (display->dma_busy)
+        return;
+
+
+    // Начинаем обновление нового кадра.
+    if (!display->refresh_active)
     {
-        uint16_t rows = display->height - y;
-
-        if (rows > rows_per_buffer)
-            rows = rows_per_buffer;
-
-        uint32_t pixels = (uint32_t)display->width * rows;
-
-        display->buffer_y = y;
-        display->buffer_height = rows;
-
-        // Makes buffer clear.
-        memset(display->buffer, 0, pixels * sizeof(uint16_t));
-
-        // Draw shapes to SRAM
-        render(display);
+        display->refresh_active = 1;
+        display->refresh_y = 0;
+    }
 
 
-        // Send buffer to display.
-        ST7789_Select(display);
+    // Все полосы текущего кадра отправлены.
+    if (display->refresh_y >= display->height)
+    {
+        display->refresh_active = 0;
+        return;
+    }
 
-        ST7789_SetAddressWindow(display, 0, y, display->width - 1, y + rows - 1);
 
-        ST7789_DC_Data(display);
+    uint16_t rows_per_buffer =
+        display->buff_size_px / display->width;
 
-        HAL_SPI_Transmit(display->spi, (uint8_t *)display->buffer, pixels * sizeof(uint16_t), HAL_MAX_DELAY);
+    if (rows_per_buffer == 0)
+        return;
+
+
+    // Вычисляем количество строк текущей полосы.
+    uint16_t rows = display->height - display->refresh_y;
+
+    if (rows > rows_per_buffer)
+        rows = rows_per_buffer;
+
+
+    uint32_t pixels = (uint32_t)display->width * rows;
+
+
+    // Настраиваем координаты буфера.
+    display->buffer_y = display->refresh_y;
+    display->buffer_height = rows;
+
+    display->current_rows = rows;
+
+
+    // Очищаем буфер.
+    memset(
+        display->buffer,
+        0,
+        pixels * sizeof(uint16_t)
+    );
+
+
+    // Рисуем содержимое текущей полосы.
+    render(display);
+
+
+    // Отправляем координаты окна дисплею.
+    ST7789_Select(display);
+
+    ST7789_SetAddressWindow(
+        display,
+        0,
+        display->refresh_y,
+        display->width - 1,
+        display->refresh_y + rows - 1
+    );
+
+    ST7789_DC_Data(display);
+
+
+    // Начинаем DMA-передачу.
+    display->dma_busy = 1;
+
+    HAL_StatusTypeDef status = HAL_SPI_Transmit_DMA(
+        display->spi,
+        (uint8_t *)display->buffer,
+        (uint16_t)(pixels * sizeof(uint16_t))
+    );
+
+
+    // Если не удалось запустить DMA.
+    if (status != HAL_OK)
+    {
+        display->dma_busy = 0;
 
         ST7789_Unselect(display);
     }
-
-    display->buffer_height = 0;
 }
 
 static void ST7789_FillRectClipped(ST7789_HandleTypeDef *display, int32_t x, int32_t y, int32_t width, int32_t height, uint16_t color)
@@ -697,4 +753,23 @@ void ST7789_DrawString(ST7789_HandleTypeDef *display, uint16_t x, uint16_t y, co
 
         x += (FONT_WIDTH + 1) * scale;
     }
+}
+
+void ST7789_TxCompleteCallback(ST7789_HandleTypeDef *display)
+{
+    if (display == NULL)
+        return;
+
+    if (!display->dma_busy)
+        return;
+
+
+    // DMA закончил чтение буфера.
+    ST7789_Unselect(display);
+
+    // Переходим к следующей полосе.
+    display->refresh_y += display->current_rows;
+
+    // Передача завершена.
+    display->dma_busy = 0;
 }
