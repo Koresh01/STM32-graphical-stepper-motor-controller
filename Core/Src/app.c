@@ -1,18 +1,18 @@
 
 #include "main.h"
 #include "app.h"
+
 #include "st7789.h"
-#include "Encoder.h"
 
 #include <stdio.h>
 #include <stdint.h>
 
+/* External peripherals */
+
 extern SPI_HandleTypeDef hspi1;
 
 
-// --------------------------------------------------
-// Display
-// --------------------------------------------------
+/* Display */
 
 static ST7789_HandleTypeDef display1 =
 {
@@ -34,109 +34,141 @@ static ST7789_HandleTypeDef display1 =
 };
 
 
-// --------------------------------------------------
-// Encoder
-// --------------------------------------------------
+/* FPS */
 
-static Encoder_HandleTypeDef encoder1 =
+static uint32_t fps = 0;
+static uint32_t frame_counter = 0;
+static uint32_t fps_timer = 0;
+
+static char fps_string[16];
+
+
+/* Animation */
+
+static uint8_t spinner_phase = 0;
+static uint32_t spinner_timer = 0;
+
+#define SPINNER_INTERVAL_MS 80
+
+
+/* Spinner coordinates */
+
+static const uint16_t spinner_x[8] =
 {
-    .clk_port = CLK_GPIO_Port,
-    .clk_pin = CLK_Pin,
+    115, 150, 165, 150,
+    115,  80,  65,  80
+};
 
-    .dt_port = DT_GPIO_Port,
-    .dt_pin = DT_Pin,
-
-    .sw_port = SW_GPIO_Port,
-    .sw_pin = SW_Pin,
-
-    .debounce_ms = 5
+static const uint16_t spinner_y[8] =
+{
+     65,  80, 115, 150,
+    165, 150, 115,  80
 };
 
 
-// --------------------------------------------------
-// Application data
-// --------------------------------------------------
-
-static int32_t value = 0;
-
-
-// --------------------------------------------------
-// Render
-// --------------------------------------------------
+/* Render */
 
 static void App_Render(void)
 {
-    char text[32];
-
-    snprintf(text, sizeof(text), "%ld", (long)value);
+    /* FPS counter */
 
     ST7789_DrawString(
         &display1,
-        70,
-        100,
-        text,
+        5, 5,
+        fps_string,
         GOLD,
-        4
+        2
     );
+
+
+    /* Rotating spinner */
+
+    for (uint8_t i = 0; i < 8; i++)
+    {
+        uint8_t distance = (i + 8 - spinner_phase) % 8;
+
+        uint16_t color;
+
+        if (distance == 0)
+            color = GOLD;
+        else if (distance == 1)
+            color = WHITE;
+        else if (distance == 2)
+            color = CYAN;
+        else
+            color = GREEN;
+
+        ST7789_DrawString(
+            &display1,
+            spinner_x[i],
+            spinner_y[i],
+            "o",
+            color,
+            3
+        );
+    }
 }
 
 
-// --------------------------------------------------
-// Initialization
-// --------------------------------------------------
+/* Initialization */
 
 void App_Init(void)
 {
     ST7789_Init(&display1);
 
-    Encoder_Init(&encoder1);
+    fps = 0;
+    frame_counter = 0;
+
+    fps_timer = HAL_GetTick();
+    spinner_timer = HAL_GetTick();
+
+    spinner_phase = 0;
+
+    snprintf(fps_string, sizeof(fps_string), "FPS: 0");
 }
 
 
-// --------------------------------------------------
-// Update
-// --------------------------------------------------
+/* Application update */
 
 void App_Update(void)
 {
-    // Poll encoder
-    Encoder_Tick(&encoder1);
+    uint32_t now = HAL_GetTick();
 
 
-    // Rotate right
-    if (Encoder_isRight(&encoder1))
+    /* FPS calculation */
+
+    frame_counter++;
+
+    if (now - fps_timer >= 1000)
     {
-        value++;
+        fps = frame_counter;
+
+        frame_counter = 0;
+        fps_timer = now;
+
+        snprintf(
+            fps_string,
+            sizeof(fps_string),
+            "FPS: %lu",
+            (unsigned long)fps
+        );
     }
 
 
-    // Rotate left
-    if (Encoder_isLeft(&encoder1))
+    /* Spinner animation */
+
+    if (now - spinner_timer >= SPINNER_INTERVAL_MS)
     {
-        value--;
+        spinner_timer = now;
+
+        spinner_phase++;
+
+        if (spinner_phase >= 8)
+            spinner_phase = 0;
     }
 
 
-    // Encoder button click
-    if (Encoder_isClick(&encoder1))
-    {
-        value = 0;
-    }
+    /* Refresh display */
 
-
-    // Refresh display
     ST7789_RefreshScreen(&display1, App_Render);
-}
-
-
-// --------------------------------------------------
-// SPI DMA callback
-// --------------------------------------------------
-
-void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
-{
-    if (hspi == &hspi1)
-    {
-        ST7789_TxCompleteCallback(&display1);
-    }
 }

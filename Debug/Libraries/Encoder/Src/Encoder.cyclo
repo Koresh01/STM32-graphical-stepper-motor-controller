@@ -1,10 +1,2 @@
-../Libraries/Encoder/Src/Encoder.c:9:22:Encoder_FilterPin	4
-../Libraries/Encoder/Src/Encoder.c:39:16:Encoder_ReadAB	1
-../Libraries/Encoder/Src/Encoder.c:52:6:Encoder_Init	2
-../Libraries/Encoder/Src/Encoder.c:91:6:Encoder_Tick	10
-../Libraries/Encoder/Src/Encoder.c:191:6:Encoder_isTurn	4
-../Libraries/Encoder/Src/Encoder.c:207:6:Encoder_isRight	3
-../Libraries/Encoder/Src/Encoder.c:222:6:Encoder_isLeft	3
-../Libraries/Encoder/Src/Encoder.c:241:6:Encoder_isPress	3
-../Libraries/Encoder/Src/Encoder.c:256:6:Encoder_isClick	3
-../Libraries/Encoder/Src/Encoder.c:271:6:Encoder_isHold	2
+../Libraries/Encoder/Src/Encoder.c:4:6:Encoder_isRight	3
+../Libraries/Encoder/Src/Encoder.c:20:6:Encoder_isLeft	3
