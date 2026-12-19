@@ -1,8 +1,8 @@
-../Core/Src/app.c:108:14:Gauge_GetAngle	24	static
-../Core/Src/app.c:123:13:Gauge_GetPoint	48	static
-../Core/Src/app.c:147:13:Gauge_DrawScale	56	static
-../Core/Src/app.c:202:13:Gauge_DrawNumbers	48	static
-../Core/Src/app.c:246:13:Gauge_DrawNeedle	32	static
-../Core/Src/app.c:307:13:App_Render	16	static
-../Core/Src/app.c:412:6:App_Init	16	static
-../Core/Src/app.c:469:6:App_Update	16	static
+../Core/Src/app.c:73:14:Gauge_GetAngle	24	static
+../Core/Src/app.c:82:13:Gauge_GetPoint	48	static
+../Core/Src/app.c:95:13:Gauge_DrawScale	56	static
+../Core/Src/app.c:119:13:Gauge_DrawNumbers	48	static
+../Core/Src/app.c:141:13:Gauge_DrawNeedle	32	static
+../Core/Src/app.c:158:13:App_Render	16	static
+../Core/Src/app.c:178:6:App_Init	16	static
+../Core/Src/app.c:198:6:App_Update	16	static
